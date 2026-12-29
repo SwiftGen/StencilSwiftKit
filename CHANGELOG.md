@@ -14,7 +14,9 @@ _None_
 
 ### Bug Fixes
 
-_None_
+* Keep `swiftIdentifier:"pretty"` from returning an empty name for punctuation-only keys.  
+  [Stefan Creanga](https://github.com/stefanraito)
+  [#179](https://github.com/SwiftGen/StencilSwiftKit/issues/179)
 
 ### Internal Changes
 

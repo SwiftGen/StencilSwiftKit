@@ -274,7 +274,8 @@ public extension Filters.Strings {
   ///   - valid: prefix with an underscore if starting with a number, replace invalid characters by underscores
   ///   - normal (default): uppercase the first character, prefix with an underscore if starting with a number, replace
   ///     invalid characters by underscores
-  ///   - leading: same as the above, but apply the snaceToCamelCase filter first for a nicer identifier
+  ///   - pretty: apply snakeToCamelCase to the normal result. If no characters remain, encode the original
+  ///     Unicode scalars as hexadecimal numbers prefixed with "_u".
   ///
   /// - Parameters:
   ///   - value: the value to be processed
@@ -282,7 +283,7 @@ public extension Filters.Strings {
   /// - Returns: the identifier string
   /// - Throws: FilterError.invalidInputType if the value parameter isn't a string
   static func swiftIdentifier(_ value: Any?, arguments: [Any?]) throws -> Any? {
-    var string = try Filters.parseString(from: value)
+    let string = try Filters.parseString(from: value)
     let mode = try Filters.parseEnum(from: arguments, default: SwiftIdentifierModes.normal)
 
     switch mode {
@@ -291,9 +292,13 @@ public extension Filters.Strings {
     case .normal:
       return SwiftIdentifier.identifier(from: string, capitalizeComponents: true, replaceWithUnderscores: true)
     case .pretty:
-      string = SwiftIdentifier.identifier(from: string, capitalizeComponents: true, replaceWithUnderscores: true)
-      string = try snakeToCamelCase(string, stripLeading: true)
-      return SwiftIdentifier.prefixWithUnderscoreIfNeeded(string: string)
+      let identifier = SwiftIdentifier.identifier(from: string, replaceWithUnderscores: true)
+      let pretty = try snakeToCamelCase(identifier, stripLeading: true)
+      guard !pretty.isEmpty else {
+        // Keep punctuation-only keys distinct when stripping underscores removes the entire name.
+        return string.unicodeScalars.map { "_u" + String($0.value, radix: 16) }.joined()
+      }
+      return SwiftIdentifier.prefixWithUnderscoreIfNeeded(string: pretty)
     }
   }
 

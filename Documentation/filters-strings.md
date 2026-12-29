@@ -150,6 +150,8 @@ This filter has a couple of modes that you can specify using an optional mode ar
 - **normal** (default): apply the steps mentioned above (uppercase first, prefix if needed, replace invalid characters with `_`).
 - **pretty**: Same as normal, but afterwards it will apply the `snakeToCamelCase` filter, and other manipulations, for a prettier (but still valid) identifier.
 
+If `pretty` would remove every character, it uses the original Unicode scalars in hexadecimal, each prefixed with `_u`. For example, `@` becomes `_u40` and `%@ %@` becomes `_u25_u40_u20_u25_u40`. An empty input still returns an empty string.
+
 | Input                  | Output (`valid`)        | Output (`normal`)       | Output (`pretty`)    |
 |------------------------|-------------------------|-------------------------|----------------------|
 | `hello`                | `hello`                 | `Hello`                 | `Hello`              |
