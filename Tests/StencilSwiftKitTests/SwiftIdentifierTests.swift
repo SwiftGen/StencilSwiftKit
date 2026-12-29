@@ -109,6 +109,11 @@ extension SwiftIdentifierTests {
 
   func testSwiftIdentifier_WithPretty() throws {
     let expectations = [
+      "": "",
+      "@": "_u40",
+      "!": "_u21",
+      "%@ %@": "_u25_u40_u20_u25_u40",
+      "_": "_u5f",
       "hello": "Hello",
       "42hello": "_42hello",
       "some$URL": "SomeURL",
